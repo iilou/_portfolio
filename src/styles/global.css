@@ -1,0 +1,363 @@
+/* Hallmark · shape: Horizon, a fixed sunset scene with the page laid over it in panels · genre: atmospheric · theme: custom · job: hire · idea: "A black-and-white vaporwave horizon stays behind the whole page; colour lives only in the sun" · vibe: "monochrome vaporwave, one sunset, quiet, exact"
+ * paper: oklch(97.6% 0.004 340) · accent: oklch(55% 0.22 0) · display: Tektur 600 · body: Onest 400/600 · hero: name and lede on the left, the portrait on the right, above a centred striped sun on the horizon · nav: wordmark left, five anchors, the mode switch at the right edge, frosted once the hero passes · footer: a line inside the contact panel · imagery: the portrait, a TutorMonkey screenshot, the owner's palm art · signature: the striped sunset sun between paired palms, fixed behind the page
+ * axes: light/display-condensed/warm · posture: Restrained in light (the sunset ramp only on the sun and the contact underline); dark is Full palette (pink grid, cyan links, violet palms, gradients set to dark grey as the owner asked) · modes: light+dark · surface: dark paper near black by request · copy: verbatim section names from the owner · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · weakest: E, text sits over a fixed scene; every section is a frosted panel so the scene never touches running text */
+/* Hallmark · waive 47c · the perspective grid, sun and palms sit behind every panel · the owner's black-and-white vaporwave scene is the site's identity and was asked for by name */
+/* Hallmark · waive 80 · the palm silhouettes are the owner's own palm.svg from limarvin.com · kept from the old site as the owner asked */
+/* Hallmark · waive 79 · the band under the hero copy is the horizon and grid floor, the hero's picture · the owner asked for the scene to fill the screen */
+/* Hallmark · waive 44c · custom hero over a fixed scene, the sun is centred on the horizon by the owner's request · the portrait stays beside the copy */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css";
+
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-accent: var(--color-accent);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+:root {
+  --nav-h: 72px;
+  --horizon: 64svh;
+  --text-hero: clamp(3.25rem, 7.5vw, 6.75rem);
+  --cell: 56px;
+  --portrait: clamp(150px, 19vw, 280px);
+  --sun: calc(var(--portrait) * 1.4535);
+  --palm: clamp(336px, 36.4vw, 616px);
+  --band: 28px;
+  --haze-h: 130px;
+  /* Dark-mode ramps reach full pink where the fade begins: 42% of the sun shows above the horizon. */
+  --sun-ramp: max(calc(var(--sun) * 0.42 - var(--haze-h)), calc(var(--sun) * 0.15));
+  --sun-fill: linear-gradient(180deg, var(--color-sun-gray-a), var(--color-sun-gray-b));
+  --palm-fill: var(--color-palm);
+  --sky-fill: none;
+  --radius-panel: 24px;
+  --radius-shot: 12px;
+  --panel-fill: color-mix(in oklab, var(--color-paper) 88%, transparent);
+}
+[data-mode="dark"] { --panel-fill: color-mix(in oklab, var(--color-paper-2) 86%, transparent); --sun-fill: linear-gradient(180deg, var(--color-sun-a) 0, var(--color-sun-b) calc(var(--sun-ramp) / 2), var(--color-sun-c) var(--sun-ramp)); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode]) { --panel-fill: color-mix(in oklab, var(--color-paper-2) 86%, transparent); --sun-fill: linear-gradient(180deg, var(--color-sun-a) 0, var(--color-sun-b) calc(var(--sun-ramp) / 2), var(--color-sun-c) var(--sun-ramp)); } }
+
+body { transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out); }
+
+.skip {
+  position: absolute; left: var(--space-md); top: var(--space-md); z-index: var(--z-tooltip);
+  padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper);
+  border-radius: var(--radius-pill); transform: translateY(-200%);
+}
+.skip:focus-visible { transform: none; }
+
+/* ---------- the scene, fixed behind everything ---------- */
+
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+main, .nav { position: relative; z-index: var(--z-raised); }
+
+/* Above the horizon: a sky (coloured only in dark mode), then the sun and the palms on one shared base.
+   One mask over both: horizontal cuts that run the full width, and a haze where they meet the horizon. */
+.sky-fill { position: absolute; left: 0; right: 0; top: 0; height: var(--horizon); background: var(--sky-fill); }
+/* The horizon is a borderless band: everything above fades down into it, everything below fades up into it. */
+.sky-art {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(var(--horizon) - var(--band) / 2); overflow: hidden;
+  /* Five cuts from the bottom up: each gap thinner than the last, the bands between them closer together,
+     starting 6% of the diameter above the horizon; the top cut sits a quarter of the diameter up. */
+  --cuts: linear-gradient(to top,
+    var(--color-ink) 0 calc(var(--sun) * 0.06),
+    transparent calc(var(--sun) * 0.06) calc(var(--sun) * 0.1071),
+    var(--color-ink) calc(var(--sun) * 0.1071) calc(var(--sun) * 0.1357),
+    transparent calc(var(--sun) * 0.1357) calc(var(--sun) * 0.1647),
+    var(--color-ink) calc(var(--sun) * 0.1647) calc(var(--sun) * 0.1862),
+    transparent calc(var(--sun) * 0.1862) calc(var(--sun) * 0.204),
+    var(--color-ink) calc(var(--sun) * 0.204) calc(var(--sun) * 0.2201),
+    transparent calc(var(--sun) * 0.2201) calc(var(--sun) * 0.2312),
+    var(--color-ink) calc(var(--sun) * 0.2312) calc(var(--sun) * 0.2432),
+    transparent calc(var(--sun) * 0.2432) calc(var(--sun) * 0.25),
+    var(--color-ink) calc(var(--sun) * 0.25));
+  --haze: linear-gradient(to top, transparent 0, var(--color-ink) var(--haze-h));
+  -webkit-mask-image: var(--cuts), var(--haze);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--cuts), var(--haze);
+  mask-composite: intersect;
+}
+.sun {
+  position: absolute; left: 50%; bottom: 0;
+  width: var(--sun); aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, 58%);
+  background: var(--sun-fill);
+}
+/* Four palms built by scripts/palms.mjs from the owner's palm.svg, one file each. Every SVG has the trunk
+   foot at bottom centre; --vh is its drawing height, so all four share one scale (--unit per drawing unit)
+   and the same depth of trunk is cut off below the horizon. */
+.palm {
+  --unit: calc(var(--palm) * 0.000455);
+  position: absolute; left: calc(50% + var(--bx)); bottom: calc(var(--palm) * -0.183);
+  height: calc(var(--unit) * var(--vh)); aspect-ratio: var(--ar); translate: -50% 0;
+  /* where this tree's ramp ends: its height, less the trunk under the horizon and the fade */
+  --palm-ramp: max(calc(var(--unit) * var(--vh) - var(--palm) * 0.183 - var(--haze-h)), calc(var(--unit) * var(--vh) * 0.25));
+  background: var(--palm-fill);
+  -webkit-mask: var(--img) center bottom / contain no-repeat;
+  mask: var(--img) center bottom / contain no-repeat;
+}
+/* Each palm gets its own sunset ramp in dark mode, set here so --palm-ramp resolves per tree. */
+[data-mode="dark"] .palm { --palm-fill: linear-gradient(180deg, var(--color-sun-a) 0, var(--color-sun-b) calc(var(--palm-ramp) / 2), var(--color-sun-c) var(--palm-ramp)); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode]) .palm { --palm-fill: linear-gradient(180deg, var(--color-sun-a) 0, var(--color-sun-b) calc(var(--palm-ramp) / 2), var(--color-sun-c) var(--palm-ramp)); } }
+.palm-1 { --img: url("/palms/palm-1.svg"); --vh: 1418; --ar: 0.6725; --bx: calc(var(--sun) * -0.5 - var(--palm) * 0.42); }
+.palm-2 { --img: url("/palms/palm-2.svg"); --vh: 1394.9; --ar: 0.8608; --bx: calc(var(--sun) * -0.5 - var(--palm) * 0.16); }
+.palm-3 { --img: url("/palms/palm-3.svg"); --vh: 1425.6; --ar: 0.6884; --bx: calc(var(--sun) * 0.5 + var(--palm) * 0.16); }
+.palm-4 { --img: url("/palms/palm-4.svg"); --vh: 1421.9; --ar: 0.5648; --bx: calc(var(--sun) * 0.5 + var(--palm) * 0.42); }
+
+
+.floor {
+  position: absolute; top: calc(var(--horizon) + var(--band) / 2); left: 0; right: 0; bottom: 0; overflow: hidden;
+  perspective: 320px; perspective-origin: 50% 0;
+}
+.plane {
+  /* Sized to what the camera can see. With perspective 320px and a 64deg tilt, plane depth past ~356px is
+     behind the viewer, so 680px covers that plus the 4-cell drive (224px). Perspective only widens the
+     plane toward the viewer, so 110% of the width already reaches both screen edges at the horizon. */
+  position: absolute; top: 0; left: -5%; right: -5%; height: 680px;
+  transform-origin: 50% 0; will-change: transform;
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: center top;
+  transform: rotateX(64deg);
+  animation: drive 2.4s linear infinite;
+}
+.floor::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, var(--color-paper) 0, transparent var(--haze-h));
+}
+@keyframes drive {
+  from { transform: rotateX(64deg) translateY(calc(var(--cell) * -4)); }
+  to { transform: rotateX(64deg) translateY(0); }
+}
+.scene.is-paused .plane, .scene.is-hidden .plane { animation-play-state: paused; }
+
+.grid-switch {
+  position: fixed; right: var(--space-lg); bottom: var(--space-lg); z-index: var(--z-sticky);
+  display: inline-flex; align-items: center; gap: var(--space-xs);
+  min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill);
+  border: 1px solid var(--color-rule); background: var(--color-paper); color: var(--color-ink-2);
+  font-size: var(--text-sm); cursor: pointer; white-space: nowrap;
+  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.grid-switch:hover { color: var(--color-ink); border-color: var(--color-ink-2); }
+.grid-switch:active { transform: translateY(1px); }
+.grid-switch:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.grid-pause, .grid-play { display: grid; }
+.grid-switch[aria-pressed="true"] .grid-pause { display: none; }
+.grid-switch[aria-pressed="false"] .grid-play { display: none; }
+html:not(.js) .grid-switch { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .plane { animation: none; transform: rotateX(64deg); }
+  .grid-switch { display: none; }
+}
+
+/* ---------- shared type and controls ---------- */
+
+h2 {
+  font-size: clamp(2rem, 2vw + 1.25rem, 3rem); font-weight: 600; line-height: 1.06;
+  letter-spacing: var(--tracking-display); color: var(--color-ink);
+}
+h3 { font-family: var(--font-body); font-size: var(--text-title); font-weight: 600; line-height: 1.25; color: var(--color-ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 48px; padding: 0 var(--space-lg); border-radius: var(--radius-pill);
+  font-weight: 600; font-size: var(--text-md); text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent; cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; transition: none; }
+.btn-primary { background: var(--color-ink); color: var(--color-paper); }
+.btn-primary:hover { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn-quiet { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-ink-2); }
+.btn-quiet:hover { border-color: var(--color-link); color: var(--color-link); }
+
+.text-link {
+  color: var(--color-ink); font-weight: 600; text-decoration: underline;
+  text-decoration-color: var(--color-rule); text-decoration-thickness: 2px; text-underline-offset: 0.25em;
+  background: var(--sunset-ui) left bottom / 0 2px no-repeat;
+  transition: text-decoration-color var(--dur-short) var(--ease-out), background-size var(--dur-short) var(--ease-out);
+}
+.text-link:hover { text-decoration-color: var(--link-line); background-size: 100% 2px; }
+.text-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 2px; }
+
+.icon-link {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill);
+  color: var(--color-ink-2); transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.icon-link:hover { color: var(--color-ink); background: var(--color-paper-2); }
+.icon-link:active { transform: translateY(1px); }
+.icon-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ---------- nav ---------- */
+
+.nav {
+  position: sticky; top: 0; z-index: var(--z-sticky-nav); height: var(--nav-h);
+  margin-bottom: calc(var(--nav-h) * -1); border-bottom: 1px solid transparent;
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.nav.is-frosted {
+  background: var(--panel-fill);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: var(--color-rule);
+}
+.nav-inner { height: 100%; display: flex; align-items: center; gap: var(--space-xl); }
+.wordmark {
+  font-family: var(--font-outlier); font-weight: 600; font-size: var(--text-lg);
+  letter-spacing: -0.01em; color: var(--color-ink); text-decoration: none; white-space: nowrap;
+}
+.wordmark:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 2px; }
+.nav nav { margin-left: auto; }
+.nav-links { display: flex; gap: var(--space-lg); list-style: none; margin: 0; padding: 0; }
+.nav-links a {
+  font-size: var(--text-sm); color: var(--color-ink-2); text-decoration: none; white-space: nowrap;
+  padding: var(--space-xs) 0; border-bottom: 1px solid transparent;
+  background: var(--sunset-ui) left bottom / 0 2px no-repeat;
+  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), background-size var(--dur-short) var(--ease-out);
+}
+.nav-links a:hover { color: var(--color-ink); border-bottom-color: var(--link-line); background-size: 100% 2px; }
+.nav-links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 2px; }
+
+.mode-switch {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill);
+  border: 1px solid var(--color-rule); background: var(--color-paper); color: var(--color-ink); cursor: pointer;
+  transition: border-color var(--dur-short) var(--ease-out);
+}
+.mode-switch:hover { border-color: var(--color-ink-2); }
+.mode-switch:active { transform: translateY(1px); }
+.mode-switch:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.mode-icon { grid-area: 1 / 1; display: grid; }
+.mode-icon-sun { display: none; }
+[data-mode="dark"] .mode-icon-sun { display: grid; }
+[data-mode="dark"] .mode-icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) .mode-icon-sun { display: grid; }
+  :root:not([data-mode]) .mode-icon-moon { display: none; }
+}
+
+/* ---------- hero ---------- */
+
+.hero { min-height: 100svh; }
+.hero-inner {
+  height: var(--horizon); min-height: 460px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--gap-columns);
+  padding-top: var(--nav-h);
+}
+.hero-copy h1 {
+  font-size: var(--text-hero); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em;
+  color: var(--color-ink); max-width: 12ch; width: fit-content;
+}
+/* The name fills with the sunset: instantly on hover, or toggled by a tap. Dark mode keeps it plain.
+   The span is trimmed to cap height and baseline, so only the letters themselves trigger it. */
+.hero-name { position: relative; display: inline-block; text-box: trim-both cap alphabetic; pointer-events: none; }
+/* glyphs hit-test their whole font box, so the text ignores the pointer and this overlay, cap height to baseline, takes it */
+.hero-name::before { content: ""; position: absolute; inset: 0; pointer-events: auto; }
+.hero-name.is-lit {
+  background-image: var(--sunset-ui); -webkit-background-clip: text; background-clip: text;
+  color: var(--name-hover-ink);
+}
+@media (hover: hover) {
+  .hero-name:hover {
+    background-image: var(--sunset-ui); -webkit-background-clip: text; background-clip: text;
+    color: var(--name-hover-ink);
+  }
+}
+.lede { margin-top: var(--space-lg); font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 34ch; }
+.actions { margin-top: var(--space-xl); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+
+.portrait {
+  margin: 0; width: var(--portrait); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  border: 4px solid var(--color-paper);
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+
+/* ---------- panels ---------- */
+
+.sections { display: grid; gap: var(--space-xl); padding-bottom: var(--space-4xl); }
+.panel {
+  background: var(--panel-fill);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--color-rule); border-radius: var(--radius-panel);
+  padding: var(--space-2xl);
+}
+.panel > h2 { position: relative; margin-bottom: var(--space-xl); }
+.panel > h2::after {
+  content: ""; position: absolute; left: 0; top: calc(100% + var(--space-sm));
+  width: 3rem; height: 4px; border-radius: 2px; background: var(--sunset-ui);
+}
+/* the email below already carries the sunset underline */
+.contact > h2::after { content: none; }
+
+.item-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs) var(--space-lg); }
+.dates { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.points { margin: var(--space-md) 0 0; padding-left: 1.1em; display: grid; gap: var(--space-xs); color: var(--color-ink-2); max-width: 62ch; }
+.points li::marker { color: var(--color-muted); }
+
+.chips { list-style: none; margin: var(--space-md) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.chips li {
+  font-size: var(--text-sm); color: var(--color-ink); padding: var(--space-2xs) var(--space-sm);
+  border-radius: 8px; background: var(--color-paper); border: 1px solid var(--color-rule);
+}
+
+/* flagship */
+.flagship { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: start; }
+.what { margin-top: var(--space-2xs); color: var(--color-muted); }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-lg); }
+.shot { margin: 0; min-width: 0; }
+.shot img { width: 100%; border-radius: var(--radius-shot); border: 1px solid var(--color-rule); background: var(--color-paper-2); }
+
+/* experience */
+.org { margin-top: calc(var(--space-xs) * -1); margin-bottom: var(--space-xl); color: var(--color-muted); }
+.roles { list-style: none; margin: 0; padding: 0; }
+.role { padding-block: var(--space-xl); border-top: 1px solid var(--color-rule); }
+.role:first-child { padding-top: 0; border-top: 0; }
+.role:last-child { padding-bottom: 0; }
+
+/* skills */
+.skill-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
+.skill-group h3 { font-size: var(--text-md); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+
+/* contact */
+.contact-mail {
+  display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.125rem, 5vw, 4.5rem);
+  line-height: 1.05; letter-spacing: -0.03em; color: var(--color-ink); text-decoration: none; white-space: nowrap;
+  max-width: 100%; padding-bottom: var(--space-xs);
+  background: var(--sunset) left bottom / 100% 4px no-repeat;
+  transition: color var(--dur-short) var(--ease-out);
+}
+.contact-mail:hover { color: var(--color-accent); }
+[data-mode="dark"] .contact-mail { background-image: linear-gradient(var(--color-accent), var(--color-accent)); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode]) .contact-mail { background-image: linear-gradient(var(--color-accent), var(--color-accent)); } }
+.contact-mail:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 6px; border-radius: 4px; }
+.contact-links { list-style: none; margin: var(--space-xl) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-xl); }
+.footer-note { margin-top: var(--space-2xl); font-size: var(--text-sm); color: var(--color-muted); }
+
+[data-mode="dark"] body { font-weight: 350; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode]) body { font-weight: 350; } }
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 60rem) {
+  :root { --horizon: 80svh; --portrait: clamp(110px, 24vw, 170px); --palm: clamp(252px, 56vw, 420px); }
+  .nav-links { display: none; }
+  .nav-inner { justify-content: space-between; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; align-content: start; gap: var(--space-lg); padding-top: calc(var(--nav-h) + var(--space-lg)); }
+  .hero-copy { order: 2; }
+  .hero-copy h1, .lede { margin-inline: auto; }
+  .actions { justify-content: center; }
+  .panel { padding: var(--space-xl) var(--space-lg); }
+  .flagship { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-switch .grid-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .grid-switch { padding: 0; width: 44px; justify-content: center; }
+}
+@media (max-width: 40rem) {
+  .skill-grid { grid-template-columns: minmax(0, 1fr); }
+}

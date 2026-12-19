@@ -1,0 +1,58 @@
+# Only what's needed to build and ship the site is tracked:
+# src/, public/, astro.config.mjs, tsconfig.json, package.json, package-lock.json
+
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# AI agents, skills and design tooling
+.claude/
+.agents/
+.hallmark/
+.cursor/
+.codex/
+.windsurf/
+.aider*
+.continue/
+.github/copilot-instructions.md
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+skills-lock.json
+
+# Planning notes and one-off scripts (palms are already generated into public/palms)
+draft.md
+scripts/
+
+# Deploy tool state
+.vercel/
+.netlify/
+.wrangler/
+
+# Logs and caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.eslintcache
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
