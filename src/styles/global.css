@@ -190,7 +190,8 @@ h3 { font-family: var(--font-body); font-size: var(--text-title); font-weight: 6
 
 .icon-link {
   display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill);
-  color: var(--color-ink-2); transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  color: var(--color-ink-2); background: var(--color-paper);
+  transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
 }
 .icon-link:hover { color: var(--color-ink); background: var(--color-paper-2); }
 .icon-link:active { transform: translateY(1px); }
@@ -249,6 +250,14 @@ h3 { font-family: var(--font-body); font-size: var(--text-title); font-weight: 6
   height: var(--horizon); min-height: 460px;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--gap-columns);
   padding-top: var(--nav-h);
+}
+/* A feathered wash in the page colour sits behind the copy, so the palms that reach under it at wide
+   widths dim to about a quarter and the text keeps its contrast. A blurred box, not a radial gradient,
+   so the corners of the text block get the same cover as the middle. */
+.hero-copy { position: relative; isolation: isolate; }
+.hero-copy::before {
+  content: ""; position: absolute; inset: -40px -64px; z-index: -1; pointer-events: none;
+  border-radius: 64px; background: var(--color-paper); opacity: 0.75; filter: blur(36px);
 }
 .hero-copy h1 {
   font-size: var(--text-hero); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em;
